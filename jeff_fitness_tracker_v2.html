@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Jeff's Fitness Tracker V2</title>
+<style>
+:root{--plum:#632240;--navy:#081f2c;--gold:#ffbe3d;--bg:#f3f3f5;--line:#d7d7dc;--card:#fff;}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:#111}
+header{background:var(--plum);color:#fff;padding:18px 24px}
+header h1{margin:0;font-size:24px} header p{margin:6px 0 0;font-size:14px}
+main{max-width:1250px;margin:18px auto;padding:0 14px 40px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+h2{margin:0 0 12px;color:var(--plum);font-size:20px} h3{margin:16px 0 8px;color:var(--navy);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.card{background:#f8f8fa;border:1px solid var(--line);border-radius:10px;padding:11px}
+.metric{font-size:26px;font-weight:700;color:var(--plum)} .small{font-size:12px;color:#555}.time{font-weight:700;color:var(--plum)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px} th{background:var(--navy);color:white;text-align:left;padding:8px;border:1px solid #123447}td{border:1px solid var(--line);padding:7px;vertical-align:middle}
+input,select,textarea{width:100%;padding:6px;border:1px solid #c8c8cc;border-radius:5px;font-size:13px} textarea{min-height:56px}
+label{font-size:13px}.checklist label{display:block;padding:5px 0}
+button{background:var(--plum);color:white;border:0;border-radius:8px;padding:9px 13px;font-weight:700;cursor:pointer}button.secondary{background:var(--navy)}button.warning{background:#8a1c16}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.note{border-left:5px solid var(--gold);background:#fff8e1;border-radius:6px;padding:10px}
+#toast{position:fixed;right:16px;bottom:16px;background:var(--navy);color:#fff;padding:12px 14px;border-radius:9px;display:none}
+@media print{body{background:white}main{max-width:none;margin:0;padding:0}section{box-shadow:none;break-inside:avoid}button,.btnrow,#toast{display:none}header,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+<h1>Jeff's Fitness + Nutrition Tracker V2</h1>
+<p>Daily weight/waist • Bowflex progression • Cardio • Meals • PRs • Weekly summary</p>
+</header>
+<main>
+
+<section>
+<h2>Dashboard</h2>
+<div class="grid">
+ <div class="card"><div class="small">Total Saved Entries</div><div class="metric" id="dashEntries">0</div></div>
+ <div class="card"><div class="small">Latest Weight</div><div class="metric" id="dashWeight">—</div></div>
+ <div class="card"><div class="small">Latest Waist</div><div class="metric" id="dashWaist">—</div></div>
+ <div class="card"><div class="small">Latest Bike Minutes</div><div class="metric" id="dashBike">—</div></div>
+ <div class="card"><div class="small">Best Chest Press</div><div class="metric" id="dashChest">—</div></div>
+ <div class="card"><div class="small">Best Seated Row</div><div class="metric" id="dashRow">—</div></div>
+</div>
+<p class="small">Best lift is based on highest entered resistance text/number that can be compared. Use consistent entries like “90” or “50+30+10”.</p>
+</section>
+
+<section>
+<h2>Daily Time Plan</h2>
+<div class="grid">
+ <div class="card"><div class="time">7:30 AM</div><b>Wake + weigh/waist</b><br>Log weight and waist daily if you want. Same time/conditions is best.</div>
+ <div class="card"><div class="time">7:45–8:15 AM</div><b>Breakfast + TRT</b><br>Eggs or fat-containing meal. Follow prescription directions.</div>
+ <div class="card"><div class="time">10:30 AM</div><b>Meal 2</b><br>Greek yogurt or protein shake + berries.</div>
+ <div class="card"><div class="time">1:00 PM</div><b>Lunch</b><br>Protein + veggies + optional carb.</div>
+ <div class="card"><div class="time">4:30–5:15 PM</div><b>Pre-workout</b><br>Protein + fruit/carb. Keep it light.</div>
+ <div class="card"><div class="time">6:15–7:15 PM</div><b>Bowflex</b><br>Mon/Wed/Fri. Straight sets.</div>
+ <div class="card"><div class="time">7:15–7:40 PM</div><b>NordicTrack</b><br>15–25 min moderate pace.</div>
+ <div class="card"><div class="time">8:00–8:45 PM</div><b>Dinner / Post-workout</b><br>Protein + carb + veggies.</div>
+ <div class="card"><div class="time">10:15 PM</div><b>Optional protein</b><br>Cottage cheese or shake.</div>
+ <div class="card"><div class="time">11:00 PM</div><b>Bed</b><br>Sleep is part of the program.</div>
+</div>
+</section>
+
+<section>
+<h2>Daily Entry</h2>
+<div class="grid">
+<label>Date <input type="date" id="date"></label>
+<label>Day Type <select id="dayType"><option>Lift Day</option><option>Rest / Light Movement</option><option>Cardio Only</option></select></label>
+<label>Body Weight - Daily <input type="number" id="weight" step="0.1" placeholder="lbs"></label>
+<label>Waist Size - Daily <input type="number" id="waist" step="0.1" placeholder="inches"></label>
+<label>Energy 1-10 <input type="number" id="energy" min="1" max="10"></label>
+<label>Joint Pain 1-10 <input type="number" id="joint" min="1" max="10"></label>
+<label>Sleep Hours <input type="number" id="sleepHours" step="0.25"></label>
+<label>Bed by 11? <select id="bed"><option>No</option><option>Yes</option></select></label>
+</div>
+
+<h3>Workout</h3>
+<table id="exerciseTable">
+<thead><tr><th>Exercise</th><th>Resistance/Rods</th><th>Set 1</th><th>Set 2</th><th>Set 3</th><th>Set 4</th><th>UP?</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Chest Press</td><td><input></td><td><input type="number"></td><td><input type="number"></td><td><input type="number"></td><td><input type="number"></td><td><input type="checkbox"></td><td><input></td></tr>
+<tr><td>Seated Rows</td><td><input></td><td><input type="number"></td><td><input type="number"></td><td><input type="number"></td><td><input type="number"></td><td><input type="checkbox"></td><td><input></td></tr>
+<tr><td>Shrugs</td><td><input></td><td><input type="number"></td><td><input type="number"></td><td><input type="number"></td><td>—</td><td><input type="checkbox"></td><td><input></td></tr>
+<tr><td>Bicep Curls</td><td><input></td><td><input type="number"></td><td><input type="number"></td><td><input type="number"></td><td>—</td><td><input type="checkbox"></td><td><input></td></tr>
+<tr><td>Overhead Triceps</td><td><input></td><td><input type="number"></td><td><input type="number"></td><td><input type="number"></td><td>—</td><td><input type="checkbox"></td><td><input></td></tr>
+<tr><td>Leg Extensions</td><td><input></td><td><input type="number"></td><td><input type="number"></td><td><input type="number"></td><td>—</td><td><input type="checkbox"></td><td><input></td></tr>
+<tr><td>Vacuum Plank</td><td>Bodyweight</td><td><input placeholder="sec"></td><td><input placeholder="sec"></td><td><input placeholder="sec"></td><td>—</td><td><input type="checkbox"></td><td><input></td></tr>
+</tbody>
+</table>
+
+<h3>Cardio</h3>
+<div class="grid">
+<label>Bike Completed? <select id="bikeDone"><option>No</option><option>Yes</option></select></label>
+<label>Minutes <input type="number" id="bikeMinutes"></label>
+<label>Level / Resistance <input id="bikeLevel" placeholder="ex: 5-8"></label>
+<label>Avg RPM <input type="number" id="bikeRpm"></label>
+</div>
+
+<h3>Meals + Daily Checks</h3>
+<div class="grid checklist">
+<div class="card"><b>Meals</b>
+<label><input type="checkbox" id="meal1"> Breakfast + TRT</label>
+<label><input type="checkbox" id="meal2"> Meal 2 protein</label>
+<label><input type="checkbox" id="meal3"> Lunch</label>
+<label><input type="checkbox" id="meal4"> Pre-workout meal</label>
+<label><input type="checkbox" id="meal5"> Dinner / post-workout</label>
+<label><input type="checkbox" id="snack"> Optional night protein</label>
+</div>
+<div class="card"><b>Targets</b>
+<label><input type="checkbox" id="protein"> Protein goal hit</label>
+<label><input type="checkbox" id="water"> Water goal hit</label>
+<label><input type="checkbox" id="steps"> Light movement / walk</label>
+<label><input type="checkbox" id="noJunk"> Avoided junk/fast food</label>
+</div>
+<div class="card"><b>Daily Notes</b>
+<textarea id="notes" placeholder="Soreness, strength, appetite, mood, missed meal, etc."></textarea></div>
+</div>
+<div class="btnrow">
+<button onclick="saveEntry()">Save Entry</button>
+<button class="secondary" onclick="window.print()">Print</button>
+<button class="warning" onclick="clearForm()">Clear Form</button>
+</div>
+</section>
+
+<section>
+<h2>Weekly Review</h2>
+<div class="note"><b>Use this once per week:</b> Your best signs are waist down, strength up, energy steady, joint pain controlled.</div>
+<div class="grid">
+<label>Week Ending <input type="date" id="weekEnding"></label>
+<label>Average Weight <input type="number" id="avgWeight" step="0.1"></label>
+<label>Average Waist <input type="number" id="avgWaist" step="0.1"></label>
+<label>Workouts Completed <input type="number" id="workoutsDone"></label>
+<label>Cardio Sessions <input type="number" id="cardioDone"></label>
+<label>Best Win This Week <input id="weeklyWin"></label>
+</div>
+<label>Adjustments for Next Week<textarea id="weeklyAdjust"></textarea></label>
+<div class="btnrow"><button onclick="saveWeekly()">Save Weekly Review</button></div>
+</section>
+
+<section>
+<h2>Saved Entries</h2>
+<div class="btnrow">
+<button class="secondary" onclick="exportCSV()">Export CSV Backup</button>
+<button class="secondary" onclick="renderEntries()">Refresh Dashboard</button>
+<button class="warning" onclick="clearAllEntries()">Delete All Entries</button>
+</div>
+<table id="savedTable">
+<thead><tr><th>Date</th><th>Type</th><th>Weight</th><th>Waist</th><th>Bike</th><th>Meals</th><th>Protein</th><th>Water</th><th>Sleep</th><th>Notes</th></tr></thead>
+<tbody></tbody>
+</table>
+</section>
+
+<section>
+<h2>PR / Strength Tracker</h2>
+<table id="prTable"><thead><tr><th>Exercise</th><th>Best Resistance Entry</th><th>Date</th><th>Best Reps Total</th></tr></thead><tbody></tbody></table>
+</section>
+
+</main>
+<div id="toast"></div>
+
+<script>
+function toast(msg){const t=document.getElementById('toast');t.innerText=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function parseResistance(v){ if(!v) return 0; let s=String(v).replace(/\s/g,''); if(s.includes('+')) return s.split('+').reduce((a,b)=>a+(parseFloat(b)||0),0); return parseFloat(s)||0; }
+function getEntries(){return JSON.parse(localStorage.getItem("fitnessV2Entries")||"[]")}
+function setEntries(e){localStorage.setItem("fitnessV2Entries",JSON.stringify(e))}
+function getExerciseRows(){
+ return [...document.querySelectorAll("#exerciseTable tbody tr")].map(r=>{
+  const ins=[...r.querySelectorAll("input")], checks=[...r.querySelectorAll("input[type='checkbox']")];
+  return {exercise:r.children[0].innerText,resistance:ins[0]?.value||r.children[1].innerText,set1:ins[1]?.value||"",set2:ins[2]?.value||"",set3:ins[3]?.value||"",set4:(ins[4]&&ins[4].type!="checkbox")?ins[4].value:"",up:checks[0]?.checked||false,notes:ins[ins.length-1]?.type!="checkbox"?ins[ins.length-1].value:""};
+ });
+}
+function mealCount(){return ["meal1","meal2","meal3","meal4","meal5","snack"].filter(id=>document.getElementById(id).checked).length}
+function saveEntry(){
+ const date=document.getElementById("date").value; if(!date){alert("Enter a date first.");return}
+ const entry={id:Date.now(),date,dayType:document.getElementById("dayType").value,weight:document.getElementById("weight").value,waist:document.getElementById("waist").value,energy:document.getElementById("energy").value,joint:document.getElementById("joint").value,sleepHours:document.getElementById("sleepHours").value,bed:document.getElementById("bed").value,exercises:getExerciseRows(),bikeDone:document.getElementById("bikeDone").value,bikeMinutes:document.getElementById("bikeMinutes").value,bikeLevel:document.getElementById("bikeLevel").value,bikeRpm:document.getElementById("bikeRpm").value,mealsCompleted:mealCount(),protein:document.getElementById("protein").checked,water:document.getElementById("water").checked,steps:document.getElementById("steps").checked,noJunk:document.getElementById("noJunk").checked,notes:document.getElementById("notes").value};
+ const entries=getEntries(); entries.push(entry); setEntries(entries); renderEntries(); toast("Entry saved");
+}
+function saveWeekly(){
+ const reviews=JSON.parse(localStorage.getItem("fitnessV2Weekly")||"[]");
+ reviews.push({id:Date.now(),weekEnding:document.getElementById("weekEnding").value,avgWeight:document.getElementById("avgWeight").value,avgWaist:document.getElementById("avgWaist").value,workoutsDone:document.getElementById("workoutsDone").value,cardioDone:document.getElementById("cardioDone").value,weeklyWin:document.getElementById("weeklyWin").value,weeklyAdjust:document.getElementById("weeklyAdjust").value});
+ localStorage.setItem("fitnessV2Weekly",JSON.stringify(reviews)); toast("Weekly review saved");
+}
+function renderEntries(){
+ const entries=getEntries().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const tb=document.querySelector("#savedTable tbody"); tb.innerHTML="";
+ entries.forEach(e=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${e.date||""}</td><td>${e.dayType||""}</td><td>${e.weight||""}</td><td>${e.waist||""}</td><td>${e.bikeDone||""} ${e.bikeMinutes?`(${e.bikeMinutes})`:""}</td><td>${e.mealsCompleted||0}/6</td><td>${e.protein?"Yes":"No"}</td><td>${e.water?"Yes":"No"}</td><td>${e.bed||""}</td><td>${(e.notes||"").replace(/</g,"&lt;").slice(0,90)}</td>`;tb.appendChild(tr)});
+ updateDashboard(entries); updatePR(entries);
+}
+function updateDashboard(entries){
+ document.getElementById("dashEntries").innerText=entries.length;
+ const latest=[...entries].reverse().find(e=>e.weight||e.waist)||{};
+ document.getElementById("dashWeight").innerText=latest.weight?latest.weight+" lb":"—";
+ document.getElementById("dashWaist").innerText=latest.waist?latest.waist+" in":"—";
+ const latestBike=[...entries].reverse().find(e=>e.bikeMinutes)||{};
+ document.getElementById("dashBike").innerText=latestBike.bikeMinutes?latestBike.bikeMinutes+" min":"—";
+ const prs=calcPR(entries);
+ document.getElementById("dashChest").innerText=prs["Chest Press"]?prs["Chest Press"].resistance:"—";
+ document.getElementById("dashRow").innerText=prs["Seated Rows"]?prs["Seated Rows"].resistance:"—";
+}
+function repsTotal(x){return ["set1","set2","set3","set4"].reduce((a,k)=>a+(parseFloat(x[k])||0),0)}
+function calcPR(entries){
+ const prs={};
+ entries.forEach(e=>(e.exercises||[]).forEach(x=>{
+  const val=parseResistance(x.resistance), total=repsTotal(x);
+  if(!prs[x.exercise] || val>prs[x.exercise].val || (val===prs[x.exercise].val && total>prs[x.exercise].total)){
+    prs[x.exercise]={date:e.date,resistance:x.resistance,val,total};
+  }
+ }));
+ return prs;
+}
+function updatePR(entries){
+ const prs=calcPR(entries), tb=document.querySelector("#prTable tbody"); tb.innerHTML="";
+ Object.keys(prs).forEach(k=>{const p=prs[k];const tr=document.createElement("tr");tr.innerHTML=`<td>${k}</td><td>${p.resistance}</td><td>${p.date}</td><td>${p.total}</td>`;tb.appendChild(tr)});
+}
+function clearForm(){
+ document.querySelectorAll("input").forEach(i=>{if(i.type==="checkbox")i.checked=false;else if(i.type!=="date")i.value=""});
+ document.querySelectorAll("textarea").forEach(t=>t.value=""); document.getElementById("bikeDone").value="No"; document.getElementById("bed").value="No";
+}
+function clearAllEntries(){if(confirm("Delete all saved entries and weekly reviews?")){localStorage.removeItem("fitnessV2Entries");localStorage.removeItem("fitnessV2Weekly");renderEntries();toast("Deleted")}}
+function exportCSV(){
+ const entries=getEntries(); if(!entries.length){alert("No entries to export.");return}
+ const rows=[["Date","Day Type","Weight","Waist","Energy","Joint Pain","Sleep Hours","Bed by 11","Bike Done","Bike Minutes","Bike Level","Bike RPM","Meals","Protein","Water","Steps","No Junk","Notes"]];
+ entries.forEach(e=>{
+  rows.push([e.date,e.dayType,e.weight,e.waist,e.energy,e.joint,e.sleepHours,e.bed,e.bikeDone,e.bikeMinutes,e.bikeLevel,e.bikeRpm,e.mealsCompleted,e.protein,e.water,e.steps,e.noJunk,(e.notes||"").replace(/\n/g," ")]);
+  (e.exercises||[]).forEach(x=>rows.push([e.date,x.exercise,x.resistance,x.set1,x.set2,x.set3,x.set4,x.up?"UP":"",x.notes]));
+ });
+ const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv"}), url=URL.createObjectURL(blob), a=document.createElement("a");
+ a.href=url;a.download="jeff_fitness_tracker_v2_export.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+renderEntries();
+</script>
+</body>
+</html>
